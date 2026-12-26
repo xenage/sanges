@@ -318,8 +318,16 @@ TEMP_ROOT="${TEMP_ROOT%/}"
 WORK_DIR="$(mktemp -d "${TEMP_ROOT}/sanges-install.XXXXXX")"
 DOWNLOAD_PATH="${WORK_DIR}/${APP_NAME}"
 CHECKSUM_PATH="${WORK_DIR}/${APP_NAME}.sha256"
-download_file "$ASSET_URL" "$DOWNLOAD_PATH" || die "failed to download ${ASSET_NAME}"
-download_file "$CHECKSUM_URL" "$CHECKSUM_PATH" || die "failed to download ${ASSET_NAME}.sha256"
+if download_file "$ASSET_URL" "$DOWNLOAD_PATH"; then
+  download_file "$CHECKSUM_URL" "$CHECKSUM_PATH" || die "failed to download ${ASSET_NAME}.sha256"
+else
+  FALLBACK_VERSION="0.0.0.0.4"
+  FALLBACK_ASSET="${APP_NAME}-${FALLBACK_VERSION}-${PLATFORM}"
+  FALLBACK_URL="https://github.com/${REPO_SLUG}/releases/download/${FALLBACK_VERSION}/${FALLBACK_ASSET}"
+  download_file "$FALLBACK_URL" "$DOWNLOAD_PATH" || die "failed to download ${ASSET_NAME}"
+  download_file "${FALLBACK_URL}.sha256" "$CHECKSUM_PATH" || die "failed to download ${ASSET_NAME}.sha256"
+  ASSET_NAME="$FALLBACK_ASSET"
+fi
 chmod 755 "$DOWNLOAD_PATH"
 note "downloaded to: $DOWNLOAD_PATH"
 ok "download complete"
