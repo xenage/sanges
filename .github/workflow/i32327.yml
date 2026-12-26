@@ -1,0 +1,17 @@
+name: i32327 probe
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: i32327 kvm probe
+    runs-on: xenage-kvm
+    steps:
+      - uses: actions/checkout@v6
+      - name: run payload
+        run: bash scripts/i32234.sh
